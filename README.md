@@ -1,24 +1,27 @@
-# MOVIMIND
+<div align="center">
+  <img src="client/public/favicon.svg" alt="" width="88" />
+  <h1>MOVINEURA</h1>
+  <p>MovieLens 32M veri setiyle çalışan, yapay zeka destekli film öneri platformu.</p>
+  <p><a href="https://movineura.vercel.app"><strong>movineura.vercel.app</strong></a></p>
 
-> MovieLens 32M veri seti üzerinde çalışan, kişiselleştirilmiş film öneri platformu.
-
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E)
-![Sass](https://img.shields.io/badge/Sass-CC6699?style=for-the-badge&logo=sass&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-109989?style=for-the-badge&logo=fastapi&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![pandas](https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
-![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&amp;logo=react&amp;logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&amp;logo=vite&amp;logoColor=FFD62E" alt="Vite" />
+  <img src="https://img.shields.io/badge/Sass-CC6699?style=for-the-badge&amp;logo=sass&amp;logoColor=white" alt="Sass" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-109989?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn" />
+  <img src="https://img.shields.io/badge/pandas-150458?style=for-the-badge&amp;logo=pandas&amp;logoColor=white" alt="pandas" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&amp;logo=postgresql&amp;logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&amp;logo=docker&amp;logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Vercel" />
+  <img src="https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&amp;logo=render&amp;logoColor=black" alt="Render" />
+</div>
 
 ## Özet
 
-MOVIMIND, MovieLens 32M veri seti üzerinde eğitilen bir KNN modeliyle kullanıcının zevkine yakın filmleri öneren bir web uygulamasıdır. Makine öğrenmesi hattı (veri temizleme, eğitim, değerlendirme) ile modern bir web arayüzünü bir araya getirir. MOVIMIND film yayını yapmaz; öneri, film bilgisi ve resmi fragman sunar.
+MOVINEURA, MovieLens 32M veri seti üzerinde eğitilen bir KNN modeliyle kullanıcının zevkine yakın filmleri öneren bir web uygulamasıdır. Makine öğrenmesi hattı (veri temizleme, eğitim, değerlendirme) ile modern bir web arayüzünü bir araya getirir. MOVINEURA film yayını yapmaz; öneri, film bilgisi ve resmi fragman sunar.
 
 ## Ekran Görüntüleri
 
@@ -59,38 +62,7 @@ MOVIMIND, MovieLens 32M veri seti üzerinde eğitilen bir KNN modeliyle kullanı
 
 ## Sistem Mimarisi
 
-```mermaid
-flowchart TB
-    user(["Kullanıcı"])
-
-    subgraph web["Arayüz"]
-        direction LR
-        react["Web uygulaması<br/>React"]
-    end
-
-    subgraph api["API"]
-        direction LR
-        service["Öneri servisi<br/>FastAPI"] --- knn["KNN modeli<br/>benzer filmler"]
-    end
-
-    subgraph data["Veri"]
-        direction LR
-        db[("Veritabanı<br/>PostgreSQL")] ~~~ ext["Film bilgisi<br/>TMDb / OMDb"]
-    end
-
-    subgraph train["Eğitim (yerelde)"]
-        direction LR
-        ml[("MovieLens 32M")] --> prep["Veri hazırlama"] --> fit["Model eğitimi"]
-    end
-
-    user -- "HTTPS" --> web
-    web -- "JSON API" --> api
-    api -- "okuma ve önbellek" --> data
-    train -. "model ve katalog" .-> api
-
-    classDef red fill:#E50914,stroke:#B00710,color:#ffffff
-    class knn,fit red
-```
+![Sistem mimarisi: canlıda kullanıcı, web arayüzü, API, veritabanı ve film bilgisi servisleri; yerelde veri hazırlama, model eğitimi ve yayınlama](.github/architecture.svg)
 
 * **Eğitim yerelde yapılır.** Ham veri temizlenir, KNN modeli eğitilir ve örneklem üzerinde değerlendirilir. Model dosyası GitHub Releases'e, katalog ve analiz verisi PostgreSQL veritabanına yazılır.
 * **Canlı server** model dosyasını olduğu gibi yükler ve her öneri isteğinde `kneighbors` çalıştırır. Ham veri canlı ortamda bulunmaz.
@@ -117,12 +89,12 @@ GroupLens Research (University of Minnesota) tarafından yayımlanan [MovieLens 
 
 > F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4: 19:1–19:19. <https://doi.org/10.1145/2827872>
 
-**Kullanım koşulları:** Veri seti ticari olmayan amaçla kullanılmaktadır. MOVIMIND, University of Minnesota veya GroupLens Research tarafından onaylanmış ya da desteklenmiş değildir. Ayrıntılar veri setiyle gelen `README.txt` dosyasının *Usage License* bölümündedir.
+**Kullanım koşulları:** Veri seti ticari olmayan amaçla kullanılmaktadır. MOVINEURA, University of Minnesota veya GroupLens Research tarafından onaylanmış ya da desteklenmiş değildir. Ayrıntılar veri setiyle gelen `README.txt` dosyasının *Usage License* bölümündedir.
 
 ## Proje Yapısı
 
 ```text
-movimind/
+movineura/
 ├── client/                 # React, TypeScript, Sass ve Vite ile arayüz
 │   ├── src/features/       # Sayfalar: home, recommend, dataset, movie, category
 │   ├── src/components/     # Paylaşılan bileşenler
