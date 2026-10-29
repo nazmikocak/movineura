@@ -1,0 +1,27 @@
+@use '../../styles/variables' as *;
+
+.breadcrumbs {
+  margin-bottom: $space-3;
+  font-size: $text-sm;
+  color: $text-muted;
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-1;
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+  }
+
+  &__link {
+    color: $text-secondary;
+    transition: color $transition-fast;
+
+    &:hover { color: $accent-red-light; }
+  }
+}

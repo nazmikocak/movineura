@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { LuFilm, LuStar } from "react-icons/lu";
 import type { Movie } from "../../types/movie";
 import { usePoster } from "../../hooks/usePoster";
@@ -5,18 +6,17 @@ import "./MovieCard.scss";
 
 interface Props {
   movie: Movie;
-  onClick?: (movie: Movie) => void;
 }
 
-export default function MovieCard({ movie, onClick }: Props) {
+export default function MovieCard({ movie }: Props) {
   const { url, gradient, onError } = usePoster(movie);
   const firstGenre = movie.genres.split("|")[0];
 
   return (
-    <div className="movie-card" onClick={() => onClick?.(movie)}>
+    <Link to={`/movie/${movie.movieId}`} state={{ movie }} className="movie-card">
       <div className="movie-card__poster">
         {url ? (
-          <img src={url} alt={movie.title} loading="lazy" onError={onError} />
+          <img src={url} alt={`${movie.title} afişi`} loading="lazy" onError={onError} />
         ) : (
           <div
             className="movie-card__poster-placeholder"
@@ -45,6 +45,6 @@ export default function MovieCard({ movie, onClick }: Props) {
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

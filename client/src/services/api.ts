@@ -10,9 +10,15 @@ import type {
 // Tüm istekler yalnızca kendi API'mize gider
 const BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
 
+export class ApiError extends Error {
+  constructor(readonly status: number) {
+    super(`API error: ${status}`);
+  }
+}
+
 export async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`);
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status);
   return res.json();
 }
 

@@ -7,10 +7,9 @@ import "./MovieRow.scss";
 interface Props {
   title: string;
   movies: Movie[];
-  onMovieClick?: (movie: Movie) => void;
 }
 
-export default function MovieRow({ title, movies, onMovieClick }: Props) {
+export default function MovieRow({ title, movies }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -59,7 +58,7 @@ export default function MovieRow({ title, movies, onMovieClick }: Props) {
       <div className="movie-row__viewport">
         <div className="movie-row__scroll" ref={scrollRef}>
           {movies.map((m) => (
-            <MovieCard key={m.movieId} movie={m} onClick={onMovieClick} />
+            <MovieCard key={m.movieId} movie={m} />
           ))}
         </div>
         <button

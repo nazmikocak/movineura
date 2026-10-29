@@ -1,0 +1,18 @@
+# MOVINEURA
+
+> Yapay zeka destekli, Türkçe film öneri platformu. MovieLens 32M veri setiyle eğitilen bir model, kullanıcının beğendiği filme ve seçtiği kriterlere (tür, yıl, puan) göre film önerir.
+
+MOVINEURA film yayını yapmaz; öneri, film bilgisi ve resmi fragman sunar. Ücretsizdir ve hesap gerektirmez.
+
+## Sayfalar
+
+- [Ana Sayfa](/): En yüksek puanlı ve en popüler filmler, kategoriler, sıkça sorulan sorular
+- [Film Önerileri](/recommend): Tür, puan, yıl ve beğenilen filme göre kişiselleştirilmiş öneriler
+- [Veri Seti Analizi](/dataset): MovieLens 32M dağılımları ve modelin doğruluk ölçümleri
+- Film sayfaları: `/movie/{id}` adresinde özet, oyuncular, puanlar, fragman ve benzer filmler
+- Kategori sayfaları: `/category/{tür}`, ör. [Dram Filmleri](/category/Drama)
+
+## Kaynaklar
+
+- [Kaynak kod](https://github.com/nazmikocak/movineura)
+- [Site haritası](/sitemap.xml)

@@ -1,6 +1,7 @@
 @use '../../styles/variables' as *;
 
 .movie-card {
+  display: block;
   width: 232px;
   flex-shrink: 0;
   cursor: pointer;

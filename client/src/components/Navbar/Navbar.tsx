@@ -1,7 +1,8 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "./Navbar.scss";
 import Logo from "../Logo/Logo";
+import PageLink from "../PageLink/PageLink";
 import NavbarSearch from "./NavbarSearch";
 
 const LINKS = [
@@ -11,15 +12,8 @@ const LINKS = [
 ];
 
 export default function Navbar() {
-  const navigate = useNavigate();
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
-
-  // Zaten o sayfadaysa yeniden yönlendirmek yerine başa kaydır
-  const goTo = (path: string) => {
-    if (pathname === path) window.scrollTo({ top: 0, behavior: "smooth" });
-    else navigate(path);
-  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -32,23 +26,23 @@ export default function Navbar() {
     <nav className={`navbar ${scrolled ? "navbar--scrolled" : ""}`}>
       <div className="navbar__inner">
         <div className="navbar__left">
-          <div className="navbar__logo" onClick={() => goTo("/")}>
-            <div className="navbar__brand">
+          <PageLink to="/" className="navbar__logo" aria-label="MOVINEURA ana sayfa">
+            <span className="navbar__brand">
               <Logo size="md" />
-            </div>
-          </div>
+            </span>
+          </PageLink>
         </div>
 
         <div className="navbar__center">
           <div className="navbar__center-inner">
             {LINKS.map((l) => (
-              <button
+              <PageLink
                 key={l.path}
+                to={l.path}
                 className={`navbar__link${pathname === l.path ? " navbar__link--active" : ""}`}
-                onClick={() => goTo(l.path)}
               >
                 {l.label}
-              </button>
+              </PageLink>
             ))}
           </div>
         </div>

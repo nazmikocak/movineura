@@ -5,12 +5,12 @@ interface LogoProps {
   className?: string;
 }
 
-/** Kırmızı, kalın MOVIMIND yazı logosu (Poppins). */
+/** Kırmızı, kalın MOVINEURA yazı logosu (Poppins). */
 export default function Logo({ size = "md", className = "" }: LogoProps) {
   return (
-    <span className={`logo logo--${size} ${className}`} aria-label="MOVIMIND">
+    <span className={`logo logo--${size} ${className}`} aria-label="MOVINEURA">
       <span className="logo__text">
-        MOVI<span className="logo__text-accent">MIND</span>
+        MOVI<span className="logo__text-accent">NEURA</span>
       </span>
     </span>
   );

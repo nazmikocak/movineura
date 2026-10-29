@@ -1,17 +1,30 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import {
   LuStar, LuPlay, LuFilm, LuClock, LuCalendar,
   LuGlobe, LuAward, LuInfo, LuChevronLeft, LuChevronRight, LuX,
 } from "react-icons/lu";
 import type { Movie, MovieDetails, CastMember } from "../../types/movie";
-import { API } from "../../services/api";
+import { API, ApiError } from "../../services/api";
 import { usePoster } from "../../hooks/usePoster";
 import MovieCard from "../../components/MovieCard/MovieCard";
 import { localExtensions } from "../../extensions";
 import NotFoundPage from "../notfound/NotFoundPage";
-import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import Breadcrumbs from "../../components/Breadcrumbs/Breadcrumbs";
+import JsonLd from "../../components/JsonLd/JsonLd";
+import { GENRE_TR } from "../../constants/genres";
+import { SITE_URL } from "../../constants/site";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import "./MovieDetailPage.scss";
+
+const NOT_FOUND_TITLE = "Film bulunamadı";
+const NOT_FOUND_MESSAGE =
+  "Bu film kataloğumuzda yok ya da bağlantı hatalı. Benzer filmleri keşfetmek için öneri sayfasına göz atabilirsin.";
+
+/** Arama sonucunda kesilmemesi için metni kelime sınırında kısaltır. */
+function shorten(text: string, max = 155) {
+  return text.length <= max ? text : `${text.slice(0, max).replace(/\s+\S*$/, "")}…`;
+}
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -74,7 +87,7 @@ function HeroBg({ movie, backdrop }: { movie: Movie; backdrop?: string | null })
 function Poster({ movie, tmdbPoster }: { movie: Movie; tmdbPoster?: string | null }) {
   const { url, gradient, onError } = usePoster(movie);
   const src = tmdbPoster || url;
-  if (src) return <img src={src} alt={movie.title} onError={onError} loading="lazy" />;
+  if (src) return <img src={src} alt={`${movie.title} afişi`} onError={onError} loading="lazy" />;
   return <div className="mp__poster-ph" style={{ background: gradient }}><LuFilm /></div>;
 }
 
@@ -87,7 +100,6 @@ function scrollState(ref: React.RefObject<HTMLDivElement | null>,
 }
 
 export default function MovieDetailPage() {
-  const navigate = useNavigate();
   const location = useLocation();
   const params = useParams<{ movieId: string }>();
   const passedMovie = location.state?.movie as Movie | undefined;
@@ -97,6 +109,7 @@ export default function MovieDetailPage() {
   const [similar, setSimilar] = useState<Movie[]>([]);
   const [showTrailer, setShowTrailer] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [serverError, setServerError] = useState(false);
 
   const castScrollRef = useRef<HTMLDivElement>(null);
   const similarScrollRef = useRef<HTMLDivElement>(null);
@@ -107,7 +120,17 @@ export default function MovieDetailPage() {
 
   const movie: Movie | null = (details as Movie | null) ?? passedMovie ?? null;
   const ext = details?.external;
-  useDocumentTitle(notFound ? "Film bulunamadı" : movie?.title ?? "Film");
+  const overview = ext?.overview || ext?.plot;
+  const titleWithYear = movie ? `${movie.title}${movie.year ? ` (${movie.year})` : ""}` : "Film";
+  // API'ye ulaşılamadıysa film var olabilir; sayfa dizinden çıkarılmaz
+  usePageMeta({
+    title: notFound ? NOT_FOUND_TITLE : titleWithYear,
+    description: notFound
+      ? NOT_FOUND_MESSAGE
+      : shorten(overview || `${titleWithYear}: puanı, oyuncu kadrosu, fragmanı ve benzer film önerileri.`),
+    image: ext?.backdrop || ext?.poster || movie?.poster_url,
+    noindex: notFound && !serverError,
+  });
 
   // Liste sayfalarından film verisi gelir; paylaşılan linkte ise yalnızca adresteki ID vardır
   const movieId = passedMovie?.movieId ?? Number(params.movieId);
@@ -115,13 +138,18 @@ export default function MovieDetailPage() {
   useEffect(() => {
     setDetails(null);
     setNotFound(false);
+    setServerError(false);
     if (!Number.isInteger(movieId) || movieId <= 0) {
       setNotFound(true);
       return;
     }
     API.movieDetails(movieId)
       .then(setDetails)
-      .catch(() => { if (!hasPassedMovie) setNotFound(true); });
+      .catch((err) => {
+        if (hasPassedMovie) return;
+        setServerError(!(err instanceof ApiError && err.status === 404));
+        setNotFound(true);
+      });
     API.similar(movieId, 10).then(setSimilar).catch(() => {});
     window.scrollTo(0, 0);
   }, [movieId, hasPassedMovie]);
@@ -134,8 +162,9 @@ export default function MovieDetailPage() {
   if (notFound) {
     return (
       <NotFoundPage
-        title="Film bulunamadı"
-        message="Bu film kataloğumuzda yok ya da bağlantı hatalı. Benzer filmleri keşfetmek için öneri sayfasına göz atabilirsin."
+        title={NOT_FOUND_TITLE}
+        message={NOT_FOUND_MESSAGE}
+        noindex={!serverError}
       />
     );
   }
@@ -146,9 +175,25 @@ export default function MovieDetailPage() {
 
   const tags = movie.tags ? movie.tags.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 20) : [];
   const cast = ext?.cast ?? [];
+  const genres = movie.genres.split("|");
+  const mainGenre = genres.find((g) => g in GENRE_TR);
+  const path = `/movie/${movie.movieId}`;
 
   return (
     <div className="mp">
+      <JsonLd
+        data={{
+          "@type": "Movie",
+          name: movie.title,
+          url: SITE_URL + path,
+          image: ext?.poster || movie.poster_url || undefined,
+          datePublished: ext?.release_date || movie.year?.toString(),
+          description: overview || undefined,
+          genre: genres,
+          director: ext?.director ? { "@type": "Person", name: ext.director } : undefined,
+          actor: cast.map((c) => ({ "@type": "Person", name: c.name })),
+        }}
+      />
       <div className="mp__hero">
         <HeroBg movie={movie} backdrop={ext?.backdrop} />
         <div className="mp__hero-overlay" />
@@ -160,6 +205,14 @@ export default function MovieDetailPage() {
         </div>
 
         <div className="mp__info">
+          <Breadcrumbs
+            items={[
+              ...(mainGenre
+                ? [{ label: `${GENRE_TR[mainGenre]} Filmleri`, path: `/category/${mainGenre}` }]
+                : []),
+              { label: movie.title, path },
+            ]}
+          />
           <h1 className="mp__title">{movie.title}</h1>
           {ext?.tagline && <p className="mp__tagline">{ext.tagline}</p>}
 
@@ -188,14 +241,15 @@ export default function MovieDetailPage() {
           </div>
 
           <div className="mp__genres">
-            {movie.genres.split("|").map((g) => (
-              <span key={g} className="mp__genre">{g}</span>
-            ))}
+            {genres.map((g) =>
+              g in GENRE_TR ? (
+                <Link key={g} to={`/category/${g}`} className="mp__genre">{g}</Link>
+              ) : (
+                <span key={g} className="mp__genre">{g}</span>
+              ))}
           </div>
 
-          {(ext?.overview || ext?.plot) && (
-            <p className="mp__overview">{ext.overview || ext.plot}</p>
-          )}
+          {overview && <p className="mp__overview">{overview}</p>}
 
           {ext?.director && (
             <div className="mp__director">
@@ -270,8 +324,7 @@ export default function MovieDetailPage() {
             <div className="mp__similar-scroll" ref={similarScrollRef}
               onScroll={() => scrollState(similarScrollRef, setSimLeft, setSimRight)}>
               {similar.map((m) => (
-                <MovieCard key={m.movieId} movie={m}
-                  onClick={(s) => navigate("/movie/" + s.movieId, { state: { movie: s } })} />
+                <MovieCard key={m.movieId} movie={m} />
               ))}
             </div>
             {simLeft && (

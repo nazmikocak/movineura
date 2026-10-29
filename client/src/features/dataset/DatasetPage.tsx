@@ -12,7 +12,7 @@ import {
 import type { AnalysisData } from "../../types/movie";
 import { API } from "../../services/api";
 import "./DatasetPage.scss";
-import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 const fmt = (n: number) => n?.toLocaleString("tr-TR");
 const RED = "#E50914";
@@ -100,7 +100,10 @@ function Bar2({ pct, label, sub }: { pct: number; label: string; sub: string }) 
 }
 
 export default function DatasetPage() {
-  useDocumentTitle("Veri Seti Analizi");
+  usePageMeta({
+    title: "Veri Seti Analizi",
+    description: "Önerilerin dayandığı MovieLens 32M veri setinin tür, puan, yıl ve popülerlik dağılımları ile modelin doğruluk ölçümleri.",
+  });
   const [data, setData] = useState<AnalysisData | null>(null);
 
   useEffect(() => {

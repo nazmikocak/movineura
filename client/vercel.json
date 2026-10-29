@@ -4,5 +4,11 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/dataset", "destination": "/index.html" },
+    { "source": "/recommend", "destination": "/index.html" },
+    { "source": "/movie/:movieId", "destination": "/index.html" },
+    { "source": "/category/:genre", "destination": "/index.html" }
+  ]
 }

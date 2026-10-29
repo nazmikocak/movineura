@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import Lottie, { type LottieRefCurrentProps } from "lottie-react";
+import { lazy, Suspense, useState, useEffect, useRef, useCallback } from "react";
 import { LuChevronsUpDown } from "react-icons/lu";
 import type { Movie } from "../../types/movie";
 import { API } from "../../services/api";
 import MovieCard from "../../components/MovieCard/MovieCard";
-import searchAnimation from "../../assets/animation/SearchLottie.json";
 import "./RecommendPage.scss";
-import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { GENRE_TR } from "../../constants/genres";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
-const STORAGE_KEY = "movimind:recommend:state";
+const SearchAnimation = lazy(() => import("./SearchAnimation"));
+
+const STORAGE_KEY = "movineura:recommend:state";
 
 interface SavedState {
   selectedGenres: string[];
@@ -47,13 +47,6 @@ const GENRES = [
   "Romance", "Sci-Fi", "Thriller", "War",
 ];
 
-const GENRE_TR: Record<string, string> = {
-  Action: "Aksiyon", Adventure: "Macera", Animation: "Animasyon",
-  Comedy: "Komedi", Crime: "Suç", Documentary: "Belgesel", Drama: "Dram",
-  Fantasy: "Fantastik", Horror: "Korku", Mystery: "Gizem", Romance: "Romantik",
-  "Sci-Fi": "Bilim Kurgu", Thriller: "Gerilim", War: "Savaş",
-};
-
 const SORTS: { key: string; label: string }[] = [
   { key: "rating", label: "Puana Göre" },
   { key: "popularity", label: "İzlenmeye Göre" },
@@ -62,8 +55,10 @@ const SORTS: { key: string; label: string }[] = [
 ];
 
 export default function RecommendPage() {
-  useDocumentTitle("Film Önerileri");
-  const navigate = useNavigate();
+  usePageMeta({
+    title: "Film Önerileri",
+    description: "Türünü, yılını ve puanını seç ya da beğendiğin bir filmi yaz; yapay zeka modeli sana en uygun filmleri saniyeler içinde önersin.",
+  });
 
   const saved = loadState();
 
@@ -85,7 +80,6 @@ export default function RecommendPage() {
   const [results, setResults] = useState<Movie[]>(saved?.results ?? []);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(saved?.searched ?? false);
-  const lottieRef = useRef<LottieRefCurrentProps>(null);
   const resultsRef = useRef<HTMLElement>(null);
 
   // Tüm katalogda arar; yazma bitene kadar istek atılmaz
@@ -372,13 +366,9 @@ export default function RecommendPage() {
 
         {!loading && !searched && (
           <div className="rec-empty">
-            <Lottie
-              animationData={searchAnimation}
-              loop
-              lottieRef={lottieRef}
-              onDOMLoaded={() => lottieRef.current?.setSpeed(0.75)}
-              className="rec-empty__lottie"
-            />
+            <Suspense fallback={<div className="rec-empty__lottie" />}>
+              <SearchAnimation />
+            </Suspense>
             <div className="rec-empty__text">
               Kriterlerinizi seçin ve "Öneri Al" butonuna basın
             </div>
@@ -400,11 +390,7 @@ export default function RecommendPage() {
           <>
             <div className="rec-grid">
               {results.map((m) => (
-                <MovieCard
-                  key={m.movieId}
-                  movie={m}
-                  onClick={() => navigate("/movie/" + m.movieId, { state: { movie: m } })}
-                />
+                <MovieCard key={m.movieId} movie={m} />
               ))}
             </div>
             <div className="rec-main__count-row">

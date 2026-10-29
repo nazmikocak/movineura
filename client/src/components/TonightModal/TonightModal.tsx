@@ -74,10 +74,10 @@ export default function TonightModal({ onClose, onSelect }: Props) {
         </button>
 
         <div className="tonight__head">
-          <span className="tonight__eyebrow">MOVIMIND</span>
+          <span className="tonight__eyebrow">MOVINEURA</span>
           <h2 className="tonight__title">Bugün ne izlemek istersin?</h2>
           <p className="tonight__sub">
-            Bir tür seç; KNN modeli bu akşam için sana özel öneriler hazırlasın.
+            Bir tür seç; yapay zeka modeli bu akşam için sana özel öneriler hazırlasın.
           </p>
         </div>
 

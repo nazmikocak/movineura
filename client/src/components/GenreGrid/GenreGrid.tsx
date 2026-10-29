@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "./GenreGrid.scss";
 
 const GENRES: { key: string; label: string; gradient: string }[] = [
@@ -19,11 +19,6 @@ const GENRES: { key: string; label: string; gradient: string }[] = [
 ];
 
 export default function GenreGrid() {
-  const navigate = useNavigate();
-
-  const go = (genre: string) =>
-    navigate("/category/" + genre);
-
   return (
     <div className="genre-grid">
       <div className="genre-grid__header">
@@ -31,14 +26,14 @@ export default function GenreGrid() {
       </div>
       <div className="genre-grid__list">
         {GENRES.map((g) => (
-          <button
+          <Link
             key={g.key}
+            to={`/category/${g.key}`}
             className="genre-card"
             style={{ background: g.gradient }}
-            onClick={() => go(g.key)}
           >
             <span className="genre-card__name">{g.label}</span>
-          </button>
+          </Link>
         ))}
       </div>
     </div>

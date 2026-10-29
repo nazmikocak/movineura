@@ -1,19 +1,22 @@
 import { useNavigate } from "react-router-dom";
 import { LuHouse, LuSparkles } from "react-icons/lu";
-import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import "./NotFoundPage.scss";
 
 interface Props {
   title?: string;
   message?: string;
+  /** Geçici bir hatada `false` verilir; sayfa arama sonuçlarından düşmesin. */
+  noindex?: boolean;
 }
 
 export default function NotFoundPage({
   title = "Aradığın sayfa bulunamadı",
   message = "Bağlantı hatalı olabilir ya da sayfa kaldırılmış olabilir. Ana sayfaya dönebilir veya sana uygun filmleri keşfedebilirsin.",
+  noindex = true,
 }: Props) {
   const navigate = useNavigate();
-  useDocumentTitle(title);
+  usePageMeta({ title, description: message, noindex });
 
   return (
     <div className="not-found page-container">

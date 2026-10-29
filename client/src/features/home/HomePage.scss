@@ -165,6 +165,9 @@
   }
 
   &__hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: $space-4 $space-10;
     min-width: 220px;
     min-height: 58px;

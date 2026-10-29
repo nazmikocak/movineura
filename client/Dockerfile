@@ -1,4 +1,4 @@
-# MOVIMIND web arayüzü — yerel çalıştırma (docker compose) için.
+# MOVINEURA web arayüzü — yerel çalıştırma (docker compose) için.
 # Canlıda gerekmez: Cloudflare Pages build çıktısını (dist/) doğrudan sunar.
 
 # 1) Build: Vite statik dosyaları üretir

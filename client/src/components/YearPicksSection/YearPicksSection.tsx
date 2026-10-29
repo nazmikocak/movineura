@@ -1,21 +1,17 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { LuStar, LuInfo } from "react-icons/lu";
 import type { Movie } from "../../types/movie";
 import { usePoster } from "../../hooks/usePoster";
 import "./YearPicksSection.scss";
 
 function FeaturedCard({ movie }: { movie: Movie }) {
-  const navigate = useNavigate();
   const { url, gradient, onError } = usePoster(movie);
   const genres = movie.genres.split("|").slice(0, 3);
 
   return (
-    <div
-      className="year-featured"
-      onClick={() => navigate("/movie/" + movie.movieId, { state: { movie } })}
-    >
+    <Link to={`/movie/${movie.movieId}`} state={{ movie }} className="year-featured">
       {url ? (
-        <img className="year-featured__bg" src={url} alt={movie.title} onError={onError} />
+        <img className="year-featured__bg" src={url} alt={`${movie.title} afişi`} onError={onError} />
       ) : (
         <div className="year-featured__bg-ph" style={{ background: gradient }} />
       )}
@@ -34,31 +30,21 @@ function FeaturedCard({ movie }: { movie: Movie }) {
             <LuStar /> {movie.avg_rating.toFixed(1)}
           </span>
         </div>
-        <button
-          className="year-featured__btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate("/movie/" + movie.movieId, { state: { movie } });
-          }}
-        >
+        <span className="year-featured__btn">
           <LuInfo /> Detayları Gör
-        </button>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }
 
 function SmallCard({ movie }: { movie: Movie }) {
-  const navigate = useNavigate();
   const { url, gradient, onError } = usePoster(movie);
 
   return (
-    <div
-      className="year-small"
-      onClick={() => navigate("/movie/" + movie.movieId, { state: { movie } })}
-    >
+    <Link to={`/movie/${movie.movieId}`} state={{ movie }} className="year-small">
       {url ? (
-        <img className="year-small__bg" src={url} alt={movie.title} onError={onError} />
+        <img className="year-small__bg" src={url} alt={`${movie.title} afişi`} onError={onError} />
       ) : (
         <div className="year-small__bg-ph" style={{ background: gradient }} />
       )}
@@ -69,7 +55,7 @@ function SmallCard({ movie }: { movie: Movie }) {
           <LuStar /> {movie.avg_rating.toFixed(1)}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 

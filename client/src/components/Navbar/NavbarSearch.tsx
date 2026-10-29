@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { LuStar } from "react-icons/lu";
 import { API } from "../../services/api";
 import { getPosterUrl, posterGradient } from "../../services/tmdb";
@@ -12,7 +12,7 @@ function SearchResultCard({
 }: {
   movie: Movie;
   index: number;
-  onClick: (m: Movie) => void;
+  onClick: () => void;
 }) {
   const [imgErr, setImgErr] = useState(false);
   const url = getPosterUrl(movie);
@@ -20,14 +20,16 @@ function SearchResultCard({
   const firstGenre = movie.genres.split("|")[0];
 
   return (
-    <div
+    <Link
+      to={`/movie/${movie.movieId}`}
+      state={{ movie }}
       className="search__result"
       style={{ "--delay": `${index * 38}ms` } as React.CSSProperties}
-      onClick={() => onClick(movie)}
+      onClick={onClick}
     >
       <div className="search__result-poster">
         {url && !imgErr ? (
-          <img src={url} alt={movie.title} onError={() => setImgErr(true)} />
+          <img src={url} alt={`${movie.title} afişi`} onError={() => setImgErr(true)} />
         ) : (
           <div
             className="search__result-poster-fallback"
@@ -50,7 +52,7 @@ function SearchResultCard({
           {movie.avg_rating.toFixed(1)}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -65,7 +67,6 @@ export default function NavbarSearch() {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -119,12 +120,11 @@ export default function NavbarSearch() {
     timerRef.current = setTimeout(() => doSearch(val), 300);
   };
 
-  const handleSelect = (movie: Movie) => {
+  const handleSelect = () => {
     setOpen(false);
     setExpanded(false);
     setQuery("");
     setResults([]);
-    navigate(`/movie/${movie.movieId}`, { state: { movie } });
   };
 
   const handleClear = () => {

@@ -226,6 +226,10 @@ def get_most_rated(n: int = 10) -> list[dict]:
     return [row for mid in top_ids for row in [_movie_row(int(mid))] if row]
 
 
+def get_popular_movie_ids(n: int) -> list[int]:
+    return [int(mid) for mid in rating_counts.nlargest(n).index]
+
+
 def search_movies(q: str, n: int = 10) -> list[dict]:
     df = _decorate(movies)
     mask = df["title_clean"].str.contains(q.strip(), case=False, na=False, regex=False)

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Movie } from "../../types/movie";
 import { API } from "../../services/api";
 import { getPosterUrl } from "../../services/tmdb";
@@ -12,19 +12,16 @@ import TonightModal from "../../components/TonightModal/TonightModal";
 import FaqSection from "../../components/FaqSection/FaqSection";
 import { localExtensions } from "../../extensions";
 import "./HomePage.scss";
-import { useDocumentTitle } from "../../hooks/useDocumentTitle";
-
-// Backend tür anahtarı -> Türkçe ad ("Bu Gece İçin" başlığında)
-const GENRE_TR: Record<string, string> = {
-  Action: "Aksiyon", Comedy: "Komedi", Drama: "Dram", Horror: "Korku",
-  "Sci-Fi": "Bilim Kurgu", Romance: "Romantik", Thriller: "Gerilim",
-  Animation: "Animasyon", Adventure: "Macera", Crime: "Suç",
-  Fantasy: "Fantastik", Documentary: "Belgesel",
-};
+import JsonLd from "../../components/JsonLd/JsonLd";
+import { GENRE_TR } from "../../constants/genres";
+import { SITE_NAME, SITE_URL } from "../../constants/site";
+import { usePageMeta } from "../../hooks/usePageMeta";
 
 export default function HomePage() {
-  useDocumentTitle("Ana Sayfa");
-  const navigate = useNavigate();
+  usePageMeta({
+    title: `${SITE_NAME} | Sana Özel Film Önerileri`,
+    description: "Yapay zeka destekli film önerileriyle zevkine en yakın filmleri keşfet. Tür, yıl, puan ya da beğendiğin bir filme göre sana özel öneriler al.",
+  });
   const [topRated, setTopRated] = useState<Movie[]>([]);
   const [mostRated, setMostRated] = useState<Movie[]>([]);
   const [yearPicks, setYearPicks] = useState<Movie[]>([]);
@@ -66,9 +63,6 @@ export default function HomePage() {
       .catch(() => {});
   }, [prefGenre]);
 
-  const goToMovie = (m: Movie) =>
-    navigate("/movie/" + m.movieId, { state: { movie: m } });
-
   const heroMovies = [...topRated, ...mostRated]
     .filter((m, idx, arr) => arr.findIndex((x) => x.movieId === m.movieId) === idx)
     .slice(0, 48);
@@ -84,6 +78,7 @@ export default function HomePage() {
 
   return (
     <div className="home">
+      <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/`, inLanguage: "tr" }} />
       {showModal && (
         <TonightModal
           onClose={() => setShowModal(false)}
@@ -119,12 +114,9 @@ export default function HomePage() {
               yapımı saniyeler içinde bul.
             </p>
             <div className="home__hero-actions">
-              <button
-                className="home__hero-btn home__hero-btn--primary"
-                onClick={() => navigate("/recommend")}
-              >
+              <Link className="home__hero-btn home__hero-btn--primary" to="/recommend">
                 Beğenilerine Özel Filmler Keşfet
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -132,8 +124,8 @@ export default function HomePage() {
 
       <div className="home__rows">
         {localExtensions.map(({ HomeRows }, i) => (HomeRows ? <HomeRows key={i} /> : null))}
-        <MovieRow title="En Yüksek Puanlı" movies={topRated} onMovieClick={goToMovie} />
-        <MovieRow title="En Popüler" movies={mostRated} onMovieClick={goToMovie} />
+        <MovieRow title="En Yüksek Puanlı" movies={topRated} />
+        <MovieRow title="En Popüler" movies={mostRated} />
         <YearPicksSection movies={yearPicks} />
         <GenreGrid />
 
@@ -141,11 +133,10 @@ export default function HomePage() {
           <MovieRow
             title={`Bu Gece İçin · ${prefLabel}`}
             movies={tonight}
-            onMovieClick={goToMovie}
           />
         )}
         {forYou.length > 0 && (
-          <MovieRow title="Sizin İçin" movies={forYou} onMovieClick={goToMovie} />
+          <MovieRow title="Sizin İçin" movies={forYou} />
         )}
 
         <PromoSection movies={mostRated} />

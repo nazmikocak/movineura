@@ -11,6 +11,12 @@ def search(q: str = Query(..., min_length=1), n: int = Query(10, ge=1, le=20)):
     return rec.search_movies(q, n)
 
 
+@router.get("/movies/ids")
+def movie_ids(n: int = Query(1000, ge=1, le=5000)):
+    """Site haritası için en çok oy alan filmlerin ID'leri."""
+    return rec.get_popular_movie_ids(n)
+
+
 @router.get("/similar/{movie_id}")
 def similar(movie_id: int, n: int = Query(10, ge=1, le=20)):
     return rec.get_similar_movies(movie_id, n)

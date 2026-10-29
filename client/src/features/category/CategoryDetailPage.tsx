@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { LuArrowLeft } from "react-icons/lu";
 import type { Movie } from "../../types/movie";
 import { API } from "../../services/api";
@@ -7,25 +7,10 @@ import { usePoster } from "../../hooks/usePoster";
 import MovieCard from "../../components/MovieCard/MovieCard";
 import { useGoBack } from "../../hooks/useGoBack";
 import NotFoundPage from "../notfound/NotFoundPage";
-import { useDocumentTitle } from "../../hooks/useDocumentTitle";
+import Breadcrumbs from "../../components/Breadcrumbs/Breadcrumbs";
+import { GENRE_TR } from "../../constants/genres";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import "./CategoryDetailPage.scss";
-
-const GENRE_TR: Record<string, string> = {
-  Action: "Aksiyon",
-  Adventure: "Macera",
-  Animation: "Animasyon",
-  Comedy: "Komedi",
-  Crime: "Suç",
-  Documentary: "Belgesel",
-  Drama: "Dram",
-  Fantasy: "Fantastik",
-  Horror: "Korku",
-  Mystery: "Gizem",
-  Romance: "Romantik",
-  "Sci-Fi": "Bilim Kurgu",
-  Thriller: "Gerilim",
-  War: "Savaş",
-};
 
 function HeroBanner({ movie }: { movie: Movie | null }) {
   const { url, gradient, onError } = usePoster(movie);
@@ -44,15 +29,22 @@ function HeroBanner({ movie }: { movie: Movie | null }) {
 
 export default function CategoryDetailPage() {
   const { genre = "" } = useParams<{ genre: string }>();
-  const navigate = useNavigate();
+  if (!(genre in GENRE_TR)) {
+    return <NotFoundPage title="Kategori bulunamadı" message="Böyle bir film türü yok. Tüm türleri ana sayfada bulabilirsin." />;
+  }
+  return <CategoryContent genre={genre} />;
+}
+
+function CategoryContent({ genre }: { genre: string }) {
   const goBack = useGoBack();
-  const knownGenre = genre in GENRE_TR;
-  useDocumentTitle(knownGenre ? `${GENRE_TR[genre]} Filmleri` : "Kategori bulunamadı");
+  usePageMeta({
+    title: `En İyi ${GENRE_TR[genre]} Filmleri`,
+    description: `İzleyicilerin en yüksek puan verdiği ${GENRE_TR[genre]} filmleri: puanları, oyuncuları, fragmanları ve benzer film önerileri.`,
+  });
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!knownGenre) return;
     setLoading(true);
     setMovies([]);
     API.recommend({ genre, min_rating: 3.0, n: 20 })
@@ -60,7 +52,7 @@ export default function CategoryDetailPage() {
       .catch(() => {})
       .finally(() => setLoading(false));
     window.scrollTo(0, 0);
-  }, [genre, knownGenre]);
+  }, [genre]);
 
   const bannerMovie = useMemo(() => {
     if (!movies.length) return null;
@@ -68,12 +60,7 @@ export default function CategoryDetailPage() {
     return movies[idx];
   }, [movies]);
 
-  if (!knownGenre) {
-    return <NotFoundPage title="Kategori bulunamadı" message="Böyle bir film türü yok. Tüm türleri ana sayfada bulabilirsin." />;
-  }
-
-  const genreTr = GENRE_TR[genre];
-  const title = `${genreTr} Filmleri`;
+  const title = `${GENRE_TR[genre]} Filmleri`;
 
   return (
     <div className="cat-page">
@@ -85,6 +72,7 @@ export default function CategoryDetailPage() {
             <LuArrowLeft aria-hidden="true" className="cat-page__back-icon" />
             <span>Geri</span>
           </button>
+          <Breadcrumbs items={[{ label: title, path: `/category/${genre}` }]} />
           <h1 className="cat-page__title">{title}</h1>
           {!loading && (
             <p className="cat-page__count">{movies.length} film listeleniyor</p>
@@ -102,13 +90,7 @@ export default function CategoryDetailPage() {
         ) : (
           <div className="cat-page__grid">
             {movies.map((m) => (
-              <MovieCard
-                key={m.movieId}
-                movie={m}
-                onClick={() =>
-                  navigate("/movie/" + m.movieId, { state: { movie: m } })
-                }
-              />
+              <MovieCard key={m.movieId} movie={m} />
             ))}
           </div>
         )}

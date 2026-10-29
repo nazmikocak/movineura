@@ -2,10 +2,10 @@
 // Sayfa yenilenince gösterilmez; server yeniden başladıysa her zaman, aksi halde
 // günde bir kez gösterilir.
 
-const SESSION_KEY = "movimind:tonight:shown";  // sessionStorage: sekme kapanınca sıfırlanır
-const BOOT_KEY    = "movimind:tonight:boot_id";
-const DATE_KEY    = "movimind:tonight:date";
-const PREF_KEY    = "movimind:tonight:pref";   // { genre, date }
+const SESSION_KEY = "movineura:tonight:shown";  // sessionStorage: sekme kapanınca sıfırlanır
+const BOOT_KEY    = "movineura:tonight:boot_id";
+const DATE_KEY    = "movineura:tonight:date";
+const PREF_KEY    = "movineura:tonight:pref";   // { genre, date }
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);

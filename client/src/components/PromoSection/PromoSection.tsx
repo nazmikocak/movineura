@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { LuArrowRight } from "react-icons/lu";
 import type { Movie } from "../../types/movie";
 import { getPosterUrl } from "../../services/tmdb";
@@ -10,8 +10,6 @@ interface Props {
 }
 
 export default function PromoSection({ movie, movies = [] }: Props) {
-  const navigate = useNavigate();
-
   const bgMovies = movies.length
     ? movies.slice(0, 18)
     : movie
@@ -49,9 +47,9 @@ export default function PromoSection({ movie, movies = [] }: Props) {
             keşfet. Beğenilerine en yakın yapımları senin için bir araya getiriyoruz.
           </p>
         </div>
-        <button className="promo__btn" onClick={() => navigate("/recommend")}>
+        <Link className="promo__btn" to="/recommend">
           Öneri Al <LuArrowRight />
-        </button>
+        </Link>
       </div>
     </div>
   );
