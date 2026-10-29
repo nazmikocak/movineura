@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "Bu yazılımı kullanırsanız lütfen aşağıdaki şekilde atıf yapın."
-title: "MOVIMIND: MovieLens 32M üzerinde KNN (Öklid) tabanlı film öneri sistemi"
+title: "MOVINEURA: MovieLens 32M ile Yapay Zeka Destekli Film Öneri Platformu"
 type: software
 authors:
   - family-names: "Koçak"
     given-names: "Nazmi"
-repository-code: "https://github.com/nazmikocak/movimind"
+repository-code: "https://github.com/nazmikocak/movineura"
 keywords:
   - recommender-system
   - knn

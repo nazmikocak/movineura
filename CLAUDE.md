@@ -1,4 +1,4 @@
-# MOVIMIND — Proje Rehberi
+# MOVINEURA — Proje Rehberi
 
 Veri Madenciliği dönem projesi olarak başladı. **MovieLens 32M** veri seti (`ml-32m`)
 üzerinde **KNN (Öklid mesafesi)** ile kişiselleştirilmiş film önerisi sunan bir web
@@ -39,6 +39,8 @@ görsel CDN'i (`image.tmdb.org`, adresleri server üretir) ve YouTube fragman em
 | `client/src/features/` | `home`, `dataset`, `recommend`, `movie`, `category` sayfaları |
 | `client/src/components/` | Paylaşılan parçalar (Navbar, MovieRow, TonightModal…) |
 | `client/src/services/api.ts` | Server'a giden TEK köprü |
+| `client/src/hooks/usePageMeta.ts` | Sayfa başlığı, açıklama, canonical ve paylaşım etiketleri (her sayfa çağırır) |
+| `client/scripts/seo.mjs` | Build sonrası `sitemap.xml`, `robots.txt`, `404.html` üretir |
 | `client/src/styles/_variables.scss` | Tema token'ları (renk/font/spacing) |
 | `server/Dockerfile`, `client/Dockerfile`, `docker-compose.yml` | Docker: backend imajı (canlı + yerel), arayüz imajı (yalnızca yerel) |
 | `.github/workflows/deploy.yml` | CI + deploy: Vercel (client), GHCR imajı -> Render (server) |
@@ -79,7 +81,7 @@ canlıda yalnızca servis; `RETRAIN_ON_START=true` her açılışta yeniden eği
 - **Dış API isteği yalnızca server'da.** Client hiçbir 3. parti API'ye bağlanmaz; veri
   `client/src/services/api.ts` üzerinden server'dan gelir. Yalnızca server'ın verdiği
   TMDb görsel adresleri ve YouTube fragman embed'i tarayıcıda yüklenir.
-- **Marka/tema:** İsim **MOVIMIND**. Kırmızı (`#E50914`), siyah, beyaz +
+- **Marka/tema:** İsim **MOVINEURA**. Kırmızı (`#E50914`), siyah, beyaz +
   lacivert/fuşya/bordo gradyanlar. Mavi/cyan tonları kullanma. Font: Inter (gövde) +
   Poppins (başlık). Renkler `_variables.scss` token'larından gelir.
 - **Otomasyon:** Tek tek script çalıştırma; `python main.py` her şeyi halleder.
@@ -101,6 +103,8 @@ canlıda yalnızca servis; `RETRAIN_ON_START=true` her açılışta yeniden eği
 ### Frontend
 - Sadece `import.meta.env.VITE_API_BASE` (kendi server'ımız). Posterler film
   verisindeki `poster_url` alanından (`usePoster(movie)` / `getPosterUrl(movie)`).
+- Sayfa içi geçişler `<Link>` ile yapılır (`onClick` + `navigate` değil; botlar göremez). Yeni
+  sayfa rotası `client/vercel.json` `rewrites` listesine de eklenir, yoksa canlıda 404 döner.
 - Tüm sayfalar ortak `.page-container` (maks-genişlik + yatay padding) ile hizalanır.
 - "Bugün ne izlemek istersin?" modalı günde 1 kez (`localStorage` tarih damgası);
   aynı gün refresh'te tekrar gelmez.

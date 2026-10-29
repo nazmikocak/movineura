@@ -19,7 +19,7 @@ from app.api import (
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="MOVIMIND API", version="1.0")
+    app = FastAPI(title="MOVINEURA API", version="1.0")
 
     app.add_middleware(
         CORSMiddleware,
@@ -37,7 +37,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "service": "MOVIMIND", "boot_id": BOOT_ID}
+        return {"status": "ok", "service": "MOVINEURA", "boot_id": BOOT_ID}
 
     return app
 

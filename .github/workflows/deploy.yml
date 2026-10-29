@@ -6,8 +6,8 @@
 #
 # Gerekli GitHub ayarları (Settings -> Secrets and variables -> Actions):
 #  secrets:   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, RENDER_API_KEY, RENDER_SERVICE_ID
-#  variables: VITE_API_BASE  (ör. https://movimind-api.onrender.com)
-#             VITE_SITE_URL  (ör. https://movimind.vercel.app)
+#  variables: VITE_API_BASE  (ör. https://movineura-api.onrender.com)
+#             VITE_SITE_URL  (ör. https://movineura.vercel.app)
 #             DEPLOY_ENABLED=true  (platformlar kurulana kadar yalnızca CI çalışır)
 name: CI / Deploy
 
@@ -115,7 +115,7 @@ jobs:
           echo "Model: $TAG ($(du -h server/artifacts/knn_model.pkl | cut -f1))"
 
       - name: İmaj adı (GHCR küçük harf ister)
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/movimind-api" >> "$GITHUB_ENV"
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/movineura-api" >> "$GITHUB_ENV"
 
       - uses: docker/login-action@v3
         with:

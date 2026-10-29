@@ -1,4 +1,4 @@
-"""MOVIMIND backend giriş noktası.
+"""MOVINEURA backend giriş noktası.
 
     python main.py                       # gerekirse temizle, eğit, yayınla; sonra servis et
     python main.py --publish-production  # yerel katalogu canlı veritabanına yaz

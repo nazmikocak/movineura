@@ -1,4 +1,4 @@
-# MOVIMIND API — canlı (Render) ve yerel (docker compose) için aynı imaj.
+# MOVINEURA API — canlı (Render) ve yerel (docker compose) için aynı imaj.
 # Build bağlamı depo kökü:  docker build -f server/Dockerfile .
 # Model dosyası (artifacts/knn_model.pkl) build'den önce yerinde olmalı:
 #   yerelde eğitimin çıktısı, CI'da son "model-*" GitHub Release'inden indirilir.
